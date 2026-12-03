@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VizSDR v0.5.6</title>
+  <title>VizSDR v0.5.7</title>
   <style>
     :root {
       --bg-dark: #0b0e14;
@@ -108,10 +108,10 @@
     .status-dot.connecting { background: #eab308; }
     .status-dot.error { background: #ef4444; }
 
-    .freq-row { display: flex; align-items: center; gap: 6px; }
+    .freq-row { display: flex; align-items: center; gap: 5px; }
 
     #freq-display {
-      font-size: clamp(16px, 4.2vw, 24px);
+      font-size: clamp(15px, 4vw, 23px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
@@ -122,6 +122,20 @@
       background: rgba(255, 255, 255, 0.04);
       white-space: nowrap;
     }
+
+    .step-mini-btn {
+      background: #1b2230;
+      border: 1px solid #2a3548;
+      color: #cbd5e1;
+      height: 24px;
+      min-width: 24px;
+      padding: 0 5px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .step-mini-btn:active { background: var(--accent-blue); color: #fff; }
 
     #top-mode-badge {
       font-size: 11px;
@@ -144,8 +158,8 @@
     }
 
     .top-center {
-      flex: 0 1 135px;
-      min-width: 72px;
+      flex: 0 1 142px;
+      min-width: 78px;
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -161,6 +175,7 @@
       white-space: nowrap;
       gap: 4px;
     }
+    #sunit-val { color: #38bdf8; font-weight: 800; }
     #dbm-val { color: #60a5fa; font-weight: 700; }
 
     .smeter-track {
@@ -711,19 +726,22 @@
     <div class="top-left">
       <div class="brand-row">
         <span class="brand-title">VizSDR</span>
-        <span class="version-badge">v0.5.6</span>
+        <span class="version-badge">v0.5.7</span>
         <span id="status-dot" class="status-dot"></span>
         <span id="status-text" data-i18n="disconnected">Déconnecté</span>
       </div>
       <div class="freq-row">
-        <div id="freq-display" title="Cliquer pour saisir une fréquence">4 625,00 kHz</div>
+        <button id="btn-step-down" class="step-mini-btn" title="-">‹</button>
+        <div id="freq-display" data-i18n-title="freqTitle" title="Cliquer pour saisir une fréquence">4 625,00 kHz</div>
+        <button id="btn-step-up" class="step-mini-btn" title="+">›</button>
+        <button id="btn-step-size" class="step-mini-btn" title="Step">1k</button>
         <span id="top-mode-badge">USB</span>
       </div>
     </div>
 
     <div class="top-center">
       <div class="smeter-header">
-        <span>S-METER</span>
+        <span id="sunit-val">S0</span>
         <span id="dbm-val">--.- dBm</span>
       </div>
       <div class="smeter-track">
@@ -732,8 +750,8 @@
     </div>
 
     <div class="top-right">
-      <button id="btn-beacons" class="icon-btn" title="Balises">★</button>
-      <button id="btn-settings" class="icon-btn" title="Paramètres">⚙</button>
+      <button id="btn-beacons" class="icon-btn" data-i18n-title="beaconsBtn" title="Balises">★</button>
+      <button id="btn-settings" class="icon-btn" data-i18n-title="settingsBtn" title="Paramètres">⚙</button>
     </div>
   </header>
 
@@ -742,8 +760,8 @@
     <div id="freq-ruler"></div>
 
     <div id="wf-diag-stack">
-      <div id="wf-data-badge" class="wf-badge">WF: 0 lignes (0o)</div>
-      <div id="wf-msg-badge" class="wf-badge">MSG: en attente</div>
+      <div id="wf-data-badge" class="wf-badge">WF: 0</div>
+      <div id="wf-msg-badge" class="wf-badge">MSG: --</div>
     </div>
     <div id="band-guard-toast">Hors bande → 3 000 kHz</div>
 
@@ -779,7 +797,7 @@
 
   <footer id="bottom-bar">
     <div class="bot-row-top">
-      <button id="btn-center-wf" title="Centrer la vue sur la fréquence">⌖ Centrer</button>
+      <button id="btn-center-wf" data-i18n="centerBtn">⌖ Centrer</button>
       <div class="zoom-center-group">
         <button id="btn-zoom-out" class="zoom-btn">−</button>
         <span id="span-label">234.4 kHz</span>
@@ -824,7 +842,7 @@
       <button class="icon-btn close-modal">✕</button>
     </div>
     <div class="modal-body">
-      <input id="freq-input" type="number" step="0.01" placeholder="ex: 4625.00" />
+      <input id="freq-input" type="number" step="0.01" placeholder="4625.00" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button id="btn-save-beacon-quick" class="btn-secondary">★ <span data-i18n="saveBeacon">Balise</span></button>
         <button id="btn-apply-freq" class="btn-primary">OK</button>
@@ -843,8 +861,8 @@
       <div class="form-row"><span>Low Cut (Hz)</span><input id="filter-low" type="number" step="10" /></div>
       <div class="form-row"><span>High Cut (Hz)</span><input id="filter-high" type="number" step="10" /></div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button id="btn-reset-filter" class="btn-secondary">Défaut KiwiSDR</button>
-        <button id="btn-apply-filter" class="btn-primary">Appliquer</button>
+        <button id="btn-reset-filter" class="btn-secondary" data-i18n="resetFilter">Défaut KiwiSDR</button>
+        <button id="btn-apply-filter" class="btn-primary" data-i18n="applyBtn">Appliquer</button>
       </div>
     </div>
   </div>
@@ -858,8 +876,8 @@
     </div>
     <div class="modal-body">
       <div class="form-row">
-        <input id="beacon-name-input" type="text" placeholder="Nom (ex: UVB-76, Volmet...)" style="flex:1;" />
-        <button id="btn-add-beacon" class="btn-primary">+ Ajouter</button>
+        <input id="beacon-name-input" type="text" data-i18n-placeholder="beaconPlaceholder" placeholder="Nom (ex: UVB-76, Volmet...)" style="flex:1;" />
+        <button id="btn-add-beacon" class="btn-primary" data-i18n="addBtn">+ Ajouter</button>
       </div>
       <div id="beacons-list" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
@@ -869,7 +887,7 @@
 <div id="settings-modal" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>⚙ <span data-i18n="settingsTitle">Paramètres VizSDR v0.5.6</span></h2>
+      <h2>⚙ <span data-i18n="settingsTitle">Paramètres VizSDR v0.5.7</span></h2>
       <button class="icon-btn close-modal">✕</button>
     </div>
     <div class="modal-body">
@@ -880,10 +898,10 @@
           <button id="btn-disconnect" class="btn-secondary" data-i18n="disconnect">Déconnecter</button>
         </div>
         <div class="form-row">
-          <input id="custom-host-input" type="text" placeholder="ex: kiwisdr.example.com:8073" style="flex:1;" />
+          <input id="custom-host-input" type="text" placeholder="kiwisdr.example.com:8073" style="flex:1;" />
           <button id="btn-connect-custom" class="btn-primary" data-i18n="connect">Connecter</button>
         </div>
-        <div style="font-size:11px; color:#94a3b8; margin-top:2px;">KiwiSDR recommandés (1 clic) :</div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:2px;" data-i18n="recHostsTitle">KiwiSDR recommandés (1 clic) :</div>
         <div id="recommended-hosts" style="display:flex; flex-wrap:wrap; gap:6px;">
           <button type="button" class="btn-secondary rec-host-btn" data-host="kiwisdr.briata.org:8073">🇫🇷 France (Briata)</button>
           <button type="button" class="btn-secondary rec-host-btn" data-host="hbsdr.ch:8073">🇨🇭 Suisse (HB9)</button>
@@ -909,10 +927,12 @@
       </div>
 
       <div class="settings-section">
-        <h4 data-i18n="wfSection">Waterfall (Style KiwiSDR)</h4>
+        <h4 data-i18n="wfSection">Waterfall (Couleurs & Vitesse)</h4>
         <div class="form-row">
           <span data-i18n="colormap">Palette de couleurs</span>
           <select id="wf-colormap">
+            <option value="vizcolor">VizColor (Twente Style)</option>
+            <option value="twente">TwenteSDR Classic</option>
             <option value="kiwi">KiwiSDR Default</option>
             <option value="cutesdr">CuteSDR</option>
             <option value="viridis">Viridis</option>
@@ -930,10 +950,10 @@
         <div class="form-row">
           <span data-i18n="wfSpeed">Vitesse défilement</span>
           <select id="wf-speed">
-            <option value="1">Lent (1)</option>
-            <option value="2">Normal (2)</option>
-            <option value="3">Rapide (3)</option>
-            <option value="4" selected>Max (4)</option>
+            <option value="1" data-i18n="speedSlow">Lent (1)</option>
+            <option value="2" data-i18n="speedNorm">Normal (2)</option>
+            <option value="3" data-i18n="speedFast">Rapide (3)</option>
+            <option value="4" selected data-i18n="speedMax">Max (4)</option>
           </select>
         </div>
       </div>
@@ -941,10 +961,10 @@
       <div class="settings-section">
         <h4 data-i18n="recSection">Enregistrement Audio (REC)</h4>
         <div class="form-row">
-          <span>Format</span>
+          <span data-i18n="formatLabel">Format</span>
           <select id="rec-format">
-            <option value="wav" selected>WAV 16-bit (Sans perte)</option>
-            <option value="webm">WebM / Opus (Compressé)</option>
+            <option value="wav" selected data-i18n="fmtWav">WAV 16-bit (Sans perte)</option>
+            <option value="webm" data-i18n="fmtWebm">WebM / Opus (Compressé)</option>
           </select>
         </div>
       </div>
@@ -952,7 +972,7 @@
       <div class="settings-section">
         <h4 data-i18n="dirSection">Répertoire HF & Outils</h4>
         <div class="form-row">
-          <input id="dir-name" type="text" placeholder="Nom" style="width:35%;" />
+          <input id="dir-name" type="text" data-i18n-placeholder="namePlaceholder" placeholder="Nom" style="width:35%;" />
           <input id="dir-url" type="text" placeholder="https://..." style="flex:1;" />
           <button id="btn-add-dir" class="btn-primary">+</button>
         </div>
@@ -965,9 +985,9 @@
 <div id="map-modal" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header" style="gap:8px;">
-      <h2 style="flex:1; font-size:13px;">Carte KiwiSDR</h2>
-      <input id="map-quick-host" type="text" placeholder="Coller URL ou hôte..." style="width:170px;" />
-      <button id="btn-validate-map" class="btn-primary" style="background:#16a34a;">✓ Valider</button>
+      <h2 style="flex:1; font-size:13px;" data-i18n="openMap">Carte KiwiSDR</h2>
+      <input id="map-quick-host" type="text" data-i18n-placeholder="pasteHost" placeholder="Coller URL ou hôte..." style="width:170px;" />
+      <button id="btn-validate-map" class="btn-primary" style="background:#16a34a;" data-i18n="validateBtn">✓ Valider</button>
       <button class="icon-btn close-modal">✕</button>
     </div>
     <iframe id="kiwimap-frame" src="about:blank"></iframe>
@@ -975,13 +995,14 @@
 </div>
 
 <script>
-/* ================= MOTEUR KIWISDR v0.5.6 ================= */
+/* ================= MOTEUR KIWISDR v0.5.7 ================= */
 class KiwiSDREngine {
   constructor(callbacks = {}) {
     this.onWaterfallLine = callbacks.onWaterfallLine || (() => {});
     this.onSMeter = callbacks.onSMeter || (() => {});
     this.onStatusChange = callbacks.onStatusChange || (() => {});
     this.onServerInfo = callbacks.onServerInfo || (() => {});
+    this.onWindowUpdate = callbacks.onWindowUpdate || (() => {});
 
     this.wsSnd = null;
     this.wsWf = null;
@@ -1111,7 +1132,7 @@ class KiwiSDREngine {
       };
 
       this.wsSnd.onerror = () => {
-        this.onStatusChange('error', `Impossible de joindre ${clean}`);
+        this.onStatusChange('error', `${I18N[state.lang].connErr} ${clean}`);
       };
 
       this.wsSnd.onclose = () => {
@@ -1125,7 +1146,7 @@ class KiwiSDREngine {
       this.wsWf.binaryType = 'arraybuffer';
 
       this.wsWf.onopen = () => {
-        wfMsgBadge.textContent = 'MSG: amorçage...';
+        wfMsgBadge.textContent = 'MSG: init...';
         this.wsWf.send('SET auth t=kiwi p=#');
         this.wsWf.send(`SET ident_user=${encodeURIComponent(this.callsign || 'VizSDR_User')}`);
         this.wsWf.send('SET maxdb=0 mindb=-100');
@@ -1139,11 +1160,11 @@ class KiwiSDREngine {
       };
 
       this.wsWf.onerror = () => {
-        wfMsgBadge.textContent = 'MSG: erreur socket';
+        wfMsgBadge.textContent = 'MSG: socket err';
       };
 
       this.wsWf.onclose = (e) => {
-        wfMsgBadge.textContent = `MSG: fermé (${e.code})`;
+        wfMsgBadge.textContent = `MSG: closed (${e.code})`;
       };
 
       this.wsWf.onmessage = (evt) => {
@@ -1173,7 +1194,7 @@ class KiwiSDREngine {
         if (this.wsWf && this.wsWf.readyState === WebSocket.OPEN) this.wsWf.send('SET keepalive');
       }, 5000);
     } catch (err) {
-      this.onStatusChange('error', err.message || 'Erreur WebSocket');
+      this.onStatusChange('error', err.message || 'WebSocket Error');
     }
   }
 
@@ -1228,27 +1249,26 @@ class KiwiSDREngine {
     return this.sendZoom();
   }
 
-  // Calcul start aligné sur le pas réel du waterfall (1024 bins par fenêtre à zoom=Z)
   sendZoom() {
     const spanTotal = Math.max(1, this.maxFreqKhz - this.minFreqKhz);
     const spanKhz = spanTotal / Math.pow(2, this.zoom);
     const relCenter = Math.max(0, this.wfCenterKhz - this.minFreqKhz);
     const desiredLeftKhz = Math.max(0, Math.min(spanTotal - spanKhz, relCenter - spanKhz / 2));
 
-    // À zoom=Z, 1024 bins couvrent spanKhz ; un bin vaut spanKhz / 1024 kHz
     const khzPerBin = spanKhz / 1024;
     const stepBins = Math.max(1, Math.round(0.05 / khzPerBin));
     const rawBinOffset = Math.round(desiredLeftKhz / khzPerBin);
     const quantizedBinOffset = Math.floor(rawBinOffset / stepBins) * stepBins;
     const exactLeftKhz = Math.max(this.minFreqKhz, Math.min(this.maxFreqKhz - spanKhz, this.minFreqKhz + quantizedBinOffset * khzPerBin));
 
-    // start en bins de base (0..1048576) correspondant exactement à exactLeftKhz
     const startBin = Math.max(0, Math.round(((exactLeftKhz - this.minFreqKhz) / spanTotal) * 1048576));
 
     if (this.wsWf && this.wsWf.readyState === WebSocket.OPEN) {
       this.wsWf.send(`SET zoom=${this.zoom} start=${startBin}`);
     }
-    return { leftKhz: exactLeftKhz, rightKhz: exactLeftKhz + spanKhz };
+    const bounds = { leftKhz: exactLeftKhz, rightKhz: exactLeftKhz + spanKhz };
+    this.onWindowUpdate(bounds);
+    return bounds;
   }
 
   setWaterfallSpeed(speed) {
@@ -1273,7 +1293,7 @@ class KiwiSDREngine {
       const val = decodeURIComponent(pair.slice(eqIdx + 1));
 
       if (key === 'too_busy') {
-        this.onStatusChange('error', `Récepteur plein (${val} canaux occupés)`);
+        this.onStatusChange('error', `${I18N[state.lang].tooBusy} (${val})`);
       } else if (key === 'freq_offset') {
         const offset = parseFloat(val) || 0;
         this.minFreqKhz = offset;
@@ -1405,7 +1425,7 @@ class KiwiSDREngine {
   }
 }
 
-/* ================= LOGIQUE INTERFACE VIZSDR v0.5.6 ================= */
+/* ================= LOGIQUE INTERFACE VIZSDR v0.5.7 ================= */
 const KIWI_FILTERS = {
   am:  { normal: [-4900, 4900],  narrow: [-2500, 2500], wide: [-7500, 7500] },
   fm:  { normal: [-6000, 6000],  narrow: [-4000, 4000], wide: [-12000, 12000] },
@@ -1414,21 +1434,24 @@ const KIWI_FILTERS = {
   cw:  { normal: [300, 700],     narrow: [470, 530],    wide: [100, 1000] }
 };
 
+const STEPS_KHZ = [0.1, 1, 5, 9, 10];
+let stepIdx = parseInt(localStorage.getItem('viz_step_idx') || '1', 10);
+
 const state = {
   lang: localStorage.getItem('viz_lang') || 'fr',
-  freqKhz: 4625.0,
+  freqKhz: parseFloat(localStorage.getItem('viz_last_freq') || '4625.0'),
   minFreqKhz: 0,
   maxFreqKhz: 30000,
-  mode: 'usb',
+  mode: localStorage.getItem('viz_last_mode') || 'usb',
   widthState: 'normal',
   customFilters: JSON.parse(localStorage.getItem('viz_filters') || 'null') || JSON.parse(JSON.stringify(KIWI_FILTERS)),
-  zoom: 7,
+  zoom: parseInt(localStorage.getItem('viz_last_zoom') || '7', 10),
   wfLeftKhz: 4625.0 - 117.2,
   wfRightKhz: 4625.0 + 117.2,
   wfMin: parseInt(localStorage.getItem('viz_wf_min') || '-118', 10),
   wfMax: parseInt(localStorage.getItem('viz_wf_max') || '-40', 10),
   wfSpeed: parseInt(localStorage.getItem('viz_wf_speed') || '4', 10),
-  colormap: localStorage.getItem('viz_colormap') || 'kiwi',
+  colormap: localStorage.getItem('viz_colormap') || 'vizcolor',
   beacons: JSON.parse(localStorage.getItem('viz_beacons') || '[{"name":"UVB-76","freq":4625,"mode":"usb","width":"normal"}]'),
   directory: JSON.parse(localStorage.getItem('viz_dir') || '[{"name":"Priyom.org","url":"https://priyom.org"},{"name":"SigIDWiki","url":"https://www.sigidwiki.com"},{"name":"Short-Wave.info","url":"https://www.short-wave.info"},{"name":"KiwiSDR Map","url":"http://rx.linkfanel.net"}]')
 };
@@ -1438,6 +1461,8 @@ const I18N = {
     disconnected: 'Déconnecté',
     connecting: 'Connexion...',
     connected: 'Connecté à',
+    connErr: 'Impossible de joindre',
+    tooBusy: 'Récepteur plein',
     offlineTitle: 'Non connecté à un serveur KiwiSDR',
     offlineDesc: 'Choisissez un récepteur recommandé ci-dessous, ouvrez la carte ou entrez une adresse personnalisée.',
     openMap: 'Carte KiwiSDR',
@@ -1445,22 +1470,45 @@ const I18N = {
     enterFreq: 'Fréquence (kHz)',
     saveBeacon: 'Balise',
     beaconsTitle: 'Balises & Fréquences sauvegardées',
-    settingsTitle: 'Paramètres VizSDR v0.5.6',
+    settingsTitle: 'Paramètres VizSDR v0.5.7',
     connSection: 'Connexion KiwiSDR',
     disconnect: 'Déconnecter',
     connect: 'Connecter',
+    recHostsTitle: 'KiwiSDR recommandés (1 clic) :',
     idLangSection: 'Indicatif & Langue',
     language: 'Langue',
-    wfSection: 'Waterfall (Style KiwiSDR)',
+    wfSection: 'Waterfall (Couleurs & Vitesse)',
     colormap: 'Palette de couleurs',
     wfSpeed: 'Vitesse défilement',
+    speedSlow: 'Lent (1)',
+    speedNorm: 'Normal (2)',
+    speedFast: 'Rapide (3)',
+    speedMax: 'Max (4)',
     recSection: 'Enregistrement Audio (REC)',
-    dirSection: 'Répertoire HF & Outils'
+    formatLabel: 'Format',
+    fmtWav: 'WAV 16-bit (Sans perte)',
+    fmtWebm: 'WebM / Opus (Compressé)',
+    dirSection: 'Répertoire HF & Outils',
+    centerBtn: '⌖ Centrer',
+    resetFilter: 'Défaut KiwiSDR',
+    applyBtn: 'Appliquer',
+    addBtn: '+ Ajouter',
+    validateBtn: '✓ Valider',
+    outOfBand: 'Hors bande',
+    beaconPlaceholder: 'Nom (ex: UVB-76, Volmet...)',
+    namePlaceholder: 'Nom',
+    pasteHost: 'Coller URL ou hôte...',
+    freqTitle: 'Cliquer pour saisir une fréquence',
+    beaconsBtn: 'Balises',
+    settingsBtn: 'Paramètres',
+    empty: 'Vide'
   },
   en: {
     disconnected: 'Disconnected',
     connecting: 'Connecting...',
     connected: 'Connected to',
+    connErr: 'Unable to reach',
+    tooBusy: 'Receiver full',
     offlineTitle: 'Not connected to a KiwiSDR server',
     offlineDesc: 'Pick a recommended receiver below, open the map, or enter a custom server address.',
     openMap: 'KiwiSDR Map',
@@ -1468,17 +1516,38 @@ const I18N = {
     enterFreq: 'Frequency (kHz)',
     saveBeacon: 'Beacon',
     beaconsTitle: 'Beacons & Saved Frequencies',
-    settingsTitle: 'VizSDR v0.5.6 Settings',
+    settingsTitle: 'VizSDR v0.5.7 Settings',
     connSection: 'KiwiSDR Connection',
     disconnect: 'Disconnect',
     connect: 'Connect',
+    recHostsTitle: 'Recommended KiwiSDRs (1 click):',
     idLangSection: 'Callsign & Language',
     language: 'Language',
-    wfSection: 'Waterfall (KiwiSDR Style)',
+    wfSection: 'Waterfall (Colors & Speed)',
     colormap: 'Colormap',
     wfSpeed: 'Scroll speed',
+    speedSlow: 'Slow (1)',
+    speedNorm: 'Normal (2)',
+    speedFast: 'Fast (3)',
+    speedMax: 'Max (4)',
     recSection: 'Audio Recording (REC)',
-    dirSection: 'HF Directory & Tools'
+    formatLabel: 'Format',
+    fmtWav: 'WAV 16-bit (Lossless)',
+    fmtWebm: 'WebM / Opus (Compressed)',
+    dirSection: 'HF Directory & Tools',
+    centerBtn: '⌖ Center',
+    resetFilter: 'KiwiSDR Default',
+    applyBtn: 'Apply',
+    addBtn: '+ Add',
+    validateBtn: '✓ Connect',
+    outOfBand: 'Out of band',
+    beaconPlaceholder: 'Name (e.g. UVB-76, Volmet...)',
+    namePlaceholder: 'Name',
+    pasteHost: 'Paste URL or host...',
+    freqTitle: 'Tap to enter frequency',
+    beaconsBtn: 'Beacons',
+    settingsBtn: 'Settings',
+    empty: 'Empty'
   }
 };
 
@@ -1544,12 +1613,51 @@ if (window.ResizeObserver) {
   new ResizeObserver(() => ensureCanvasReady(false)).observe(wfWrap);
 }
 
+function lerpStops(t, stops) {
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i], b = stops[i + 1];
+    if (t >= a[0] && t <= b[0]) {
+      const k = (t - a[0]) / Math.max(0.0001, b[0] - a[0]);
+      return [
+        Math.round(a[1] + k * (b[1] - a[1])),
+        Math.round(a[2] + k * (b[2] - a[2])),
+        Math.round(a[3] + k * (b[3] - a[3]))
+      ];
+    }
+  }
+  const last = stops[stops.length - 1];
+  return [last[1], last[2], last[3]];
+}
+
 function getColorLUT(name) {
   const lut = new Uint8ClampedArray(256 * 3);
+  const vizStops = [
+    [0.00, 3, 7, 24],
+    [0.20, 7, 30, 77],
+    [0.45, 0, 212, 255],
+    [0.65, 34, 197, 94],
+    [0.82, 250, 204, 21],
+    [0.93, 255, 255, 255],
+    [1.00, 239, 68, 68]
+  ];
+  const twenteStops = [
+    [0.00, 0, 0, 16],
+    [0.22, 0, 36, 140],
+    [0.44, 0, 200, 235],
+    [0.64, 40, 220, 60],
+    [0.80, 255, 230, 0],
+    [0.92, 255, 60, 0],
+    [1.00, 255, 255, 255]
+  ];
+
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
     let r = 0, g = 0, b = 0;
-    if (name === 'grey') {
+    if (name === 'vizcolor') {
+      [r, g, b] = lerpStops(t, vizStops);
+    } else if (name === 'twente') {
+      [r, g, b] = lerpStops(t, twenteStops);
+    } else if (name === 'grey') {
       r = g = b = i;
     } else if (name === 'viridis') {
       r = Math.round(255 * Math.min(1, Math.max(0, 1.5 * t - 0.3)));
@@ -1617,7 +1725,7 @@ function pushWaterfallRow(bins, rawBytes) {
   wfLineCount++;
   lastBins = bins;
   if (wfLineCount % 3 === 1) {
-    wfDataBadge.textContent = `WF: ${wfLineCount} lignes (${rawBytes || bins.length}o)`;
+    wfDataBadge.textContent = `WF: ${wfLineCount} (${rawBytes || bins.length}B)`;
   }
 
   if (!hasSmoothedInit) {
@@ -1660,12 +1768,29 @@ function pushWaterfallRow(bins, rawBytes) {
   wfCtx.putImageData(wfImgData, 0, 0);
 }
 
+function dbmToSUnit(dbm) {
+  if (dbm <= -121) return 'S1';
+  if (dbm <= -73) {
+    const s = Math.max(1, Math.min(9, Math.round((dbm + 127) / 6)));
+    return `S${s}`;
+  }
+  const over = Math.round(dbm + 73);
+  return `S9+${over}`;
+}
+
 const engine = new KiwiSDREngine({
   onWaterfallLine: (bins, rawBytes) => pushWaterfallRow(bins, rawBytes),
   onSMeter: (dbm) => {
+    document.getElementById('sunit-val').textContent = dbmToSUnit(dbm);
     document.getElementById('dbm-val').textContent = `${dbm.toFixed(1)} dBm`;
     const pct = Math.max(0, Math.min(100, ((dbm + 140) / 110) * 100));
     document.getElementById('smeter-fill').style.width = `${pct}%`;
+  },
+  onWindowUpdate: (bounds) => {
+    state.wfLeftKhz = bounds.leftKhz;
+    state.wfRightKhz = bounds.rightKhz;
+    renderRulerAndBeacons();
+    scheduleCursorUpdate();
   },
   onStatusChange: (status, info) => {
     const dot = document.getElementById('status-dot');
@@ -1702,20 +1827,16 @@ const engine = new KiwiSDREngine({
 let guardToastTimer = null;
 function showBandGuardToast(targetFreq) {
   const el = document.getElementById('band-guard-toast');
-  el.textContent = `Hors bande → ${targetFreq.toLocaleString('fr-FR')} kHz`;
+  el.textContent = `${I18N[state.lang].outOfBand} → ${targetFreq.toLocaleString(state.lang === 'fr' ? 'fr-FR' : 'en-US')} kHz`;
   el.classList.add('show');
   clearTimeout(guardToastTimer);
   guardToastTimer = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
 function recenterWaterfall(centerKhz) {
-  const bounds = engine.setWaterfallWindow(state.zoom, centerKhz);
-  state.wfLeftKhz = bounds.leftKhz;
-  state.wfRightKhz = bounds.rightKhz;
+  engine.setWaterfallWindow(state.zoom, centerKhz);
   hasSmoothedInit = false;
   ensureCanvasReady(true);
-  renderRulerAndBeacons();
-  updatePassbandCursor();
 }
 
 function setFrequency(newFreq, allowRecenter = false, immediate = false) {
@@ -1734,7 +1855,8 @@ function setFrequency(newFreq, allowRecenter = false, immediate = false) {
   }
 
   state.freqKhz = target;
-  const formatted = state.freqKhz.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  localStorage.setItem('viz_last_freq', target.toFixed(3));
+  const formatted = state.freqKhz.toLocaleString(state.lang === 'fr' ? 'fr-FR' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   freqDisplayEl.textContent = `${formatted} kHz`;
   cursorFreqTagEl.textContent = state.freqKhz.toFixed(2);
 
@@ -1749,6 +1871,7 @@ function setFrequency(newFreq, allowRecenter = false, immediate = false) {
 }
 
 function updateModeUI() {
+  localStorage.setItem('viz_last_mode', state.mode);
   const suffix = state.widthState === 'narrow' ? 'N' : (state.widthState === 'wide' ? 'W' : '');
   const label = state.mode.toUpperCase() + suffix;
 
@@ -1798,6 +1921,7 @@ function updatePassbandCursor() {
 }
 
 function updateZoomUI() {
+  localStorage.setItem('viz_last_zoom', String(state.zoom));
   const spanTotal = Math.max(1, state.maxFreqKhz - state.minFreqKhz);
   const curSpanKhz = spanTotal / Math.pow(2, state.zoom);
   document.getElementById('span-label').textContent = curSpanKhz >= 1000
@@ -1805,6 +1929,24 @@ function updateZoomUI() {
     : `${curSpanKhz.toFixed(1)} kHz`;
   recenterWaterfall(state.freqKhz);
 }
+
+function updateStepBtnLabel() {
+  const s = STEPS_KHZ[stepIdx] || 1;
+  document.getElementById('btn-step-size').textContent = s < 1 ? `${s * 1000}` : `${s}k`;
+}
+updateStepBtnLabel();
+
+document.getElementById('btn-step-size').addEventListener('click', () => {
+  stepIdx = (stepIdx + 1) % STEPS_KHZ.length;
+  localStorage.setItem('viz_step_idx', String(stepIdx));
+  updateStepBtnLabel();
+});
+document.getElementById('btn-step-down').addEventListener('click', () => {
+  setFrequency(state.freqKhz - (STEPS_KHZ[stepIdx] || 1), true, true);
+});
+document.getElementById('btn-step-up').addEventListener('click', () => {
+  setFrequency(state.freqKhz + (STEPS_KHZ[stepIdx] || 1), true, true);
+});
 
 document.querySelectorAll('.mode-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -1830,6 +1972,7 @@ document.getElementById('btn-center-wf').addEventListener('click', () => {
 });
 
 let isDraggingWf = false;
+let lastTapTime = 0;
 
 function freqFromClientX(clientX) {
   const rect = wfWrap.getBoundingClientRect();
@@ -1838,9 +1981,18 @@ function freqFromClientX(clientX) {
 }
 
 wfCanvas.addEventListener('pointerdown', (e) => {
+  const now = performance.now();
+  const f = freqFromClientX(e.clientX);
+  if (now - lastTapTime < 280) {
+    lastTapTime = 0;
+    setFrequency(f, false, true);
+    recenterWaterfall(f);
+    return;
+  }
+  lastTapTime = now;
   isDraggingWf = true;
   wfCanvas.setPointerCapture(e.pointerId);
-  setFrequency(freqFromClientX(e.clientX), false, true);
+  setFrequency(f, false, true);
 });
 wfCanvas.addEventListener('pointermove', (e) => {
   if (!isDraggingWf) return;
@@ -2126,16 +2278,20 @@ document.getElementById('btn-quick-custom').addEventListener('click', () => { op
 
 function connectToHost(host) {
   if (!host) return;
+  localStorage.setItem('viz_last_host', host);
   wfLineCount = 0;
   hasSmoothedInit = false;
   recenterWaterfall(state.freqKhz);
-  wfDataBadge.textContent = 'WF: 0 lignes (0o)';
-  wfMsgBadge.textContent = 'MSG: connexion...';
+  wfDataBadge.textContent = 'WF: 0';
+  wfMsgBadge.textContent = 'MSG: ...';
   engine.wfSpeed = state.wfSpeed;
   engine.callsign = document.getElementById('callsign-input').value.trim() || 'VizSDR_User';
   closeAllModals();
   engine.connect(host);
 }
+
+const savedHost = localStorage.getItem('viz_last_host');
+if (savedHost) document.getElementById('custom-host-input').value = savedHost;
 
 document.getElementById('btn-connect-custom').addEventListener('click', () => {
   connectToHost(document.getElementById('custom-host-input').value);
@@ -2189,7 +2345,7 @@ wfSpeedEl.addEventListener('change', (e) => {
 document.getElementById('btn-wf-autoscale').addEventListener('click', (e) => {
   const ok = runAutoScale(lastBins);
   const orig = e.target.textContent;
-  e.target.textContent = ok ? '✓ OK' : 'Vide';
+  e.target.textContent = ok ? '✓ OK' : I18N[state.lang].empty;
   setTimeout(() => { e.target.textContent = orig; }, 900);
 });
 
@@ -2241,6 +2397,15 @@ function applyLanguage(lang) {
     const key = el.dataset.i18n;
     if (I18N[lang][key]) el.textContent = I18N[lang][key];
   });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.dataset.i18nPlaceholder;
+    if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.dataset.i18nTitle;
+    if (I18N[lang][key]) el.title = I18N[lang][key];
+  });
+  setFrequency(state.freqKhz, false, false);
 }
 
 document.getElementById('lang-fr').addEventListener('click', () => {
