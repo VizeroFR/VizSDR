@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>VizSDR v0.5.7</title>
+  <title>VizSDR v0.5.8</title>
   <style>
     :root {
       --bg-dark: #0b0e14;
@@ -57,7 +57,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 10px;
+      padding: 4px 8px;
       position: relative;
       z-index: 20;
       gap: 6px;
@@ -70,6 +70,7 @@
       gap: 2px;
       min-width: 0;
       flex: 1 1 auto;
+      overflow: hidden;
     }
 
     .brand-row {
@@ -81,7 +82,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 56vw;
     }
 
     .brand-title { font-weight: 700; color: #cbd5e1; letter-spacing: 0.4px; }
@@ -108,16 +108,21 @@
     .status-dot.connecting { background: #eab308; }
     .status-dot.error { background: #ef4444; }
 
-    .freq-row { display: flex; align-items: center; gap: 5px; }
+    .freq-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
 
     #freq-display {
-      font-size: clamp(15px, 4vw, 23px);
+      font-size: clamp(13px, 3.6vw, 21px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
       cursor: pointer;
-      letter-spacing: 0.3px;
-      padding: 1px 5px;
+      letter-spacing: 0.2px;
+      padding: 1px 4px;
       border-radius: 5px;
       background: rgba(255, 255, 255, 0.04);
       white-space: nowrap;
@@ -127,24 +132,26 @@
       background: #1b2230;
       border: 1px solid #2a3548;
       color: #cbd5e1;
-      height: 24px;
-      min-width: 24px;
-      padding: 0 5px;
+      height: 22px;
+      min-width: 20px;
+      padding: 0 4px;
       border-radius: 5px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .step-mini-btn:active { background: var(--accent-blue); color: #fff; }
 
     #top-mode-badge {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 5px;
       background: rgba(255, 255, 255, 0.08);
       color: var(--mode-normal);
       border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
     }
     #top-mode-badge.narrow {
       color: var(--mode-narrow);
@@ -158,8 +165,7 @@
     }
 
     .top-center {
-      flex: 0 1 142px;
-      min-width: 78px;
+      flex: 0 0 86px;
       display: flex;
       flex-direction: column;
       gap: 3px;
@@ -168,12 +174,12 @@
     .smeter-header {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      gap: 4px;
+      gap: 3px;
     }
     #sunit-val { color: #38bdf8; font-weight: 800; }
     #dbm-val { color: #60a5fa; font-weight: 700; }
@@ -193,15 +199,15 @@
       transition: width 0.08s linear;
     }
 
-    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     .icon-btn {
       background: #1b2230;
       border: 1px solid #2a3548;
       color: #e2e8f0;
-      height: 34px;
-      min-width: 34px;
-      padding: 0 8px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 7px;
       border-radius: 8px;
       font-size: 14px;
       font-weight: 600;
@@ -229,6 +235,7 @@
       height: 100%;
       display: block;
       image-rendering: auto;
+      touch-action: none;
     }
 
     #freq-ruler {
@@ -726,7 +733,7 @@
     <div class="top-left">
       <div class="brand-row">
         <span class="brand-title">VizSDR</span>
-        <span class="version-badge">v0.5.7</span>
+        <span class="version-badge">v0.5.8</span>
         <span id="status-dot" class="status-dot"></span>
         <span id="status-text" data-i18n="disconnected">Déconnecté</span>
       </div>
@@ -887,7 +894,7 @@
 <div id="settings-modal" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>⚙ <span data-i18n="settingsTitle">Paramètres VizSDR v0.5.7</span></h2>
+      <h2>⚙ <span data-i18n="settingsTitle">Paramètres VizSDR v0.5.8</span></h2>
       <button class="icon-btn close-modal">✕</button>
     </div>
     <div class="modal-body">
@@ -931,8 +938,8 @@
         <div class="form-row">
           <span data-i18n="colormap">Palette de couleurs</span>
           <select id="wf-colormap">
-            <option value="vizcolor">VizColor (Twente Style)</option>
-            <option value="twente">TwenteSDR Classic</option>
+            <option value="vizcolor">VizColor</option>
+            <option value="twente">TwenteSDR</option>
             <option value="kiwi">KiwiSDR Default</option>
             <option value="cutesdr">CuteSDR</option>
             <option value="viridis">Viridis</option>
@@ -942,8 +949,8 @@
         <div class="form-row">
           <span>WF Min / Max (dB)</span>
           <div style="display:flex; gap:5px; align-items:center;">
-            <input id="wf-min" type="number" value="-118" style="width:64px;" />
-            <input id="wf-max" type="number" value="-40" style="width:64px;" />
+            <input id="wf-min" type="number" value="-100" style="width:64px;" />
+            <input id="wf-max" type="number" value="-35" style="width:64px;" />
             <button id="btn-wf-autoscale" class="btn-secondary">Auto</button>
           </div>
         </div>
@@ -995,7 +1002,7 @@
 </div>
 
 <script>
-/* ================= MOTEUR KIWISDR v0.5.7 ================= */
+/* ================= MOTEUR KIWISDR v0.5.8 ================= */
 class KiwiSDREngine {
   constructor(callbacks = {}) {
     this.onWaterfallLine = callbacks.onWaterfallLine || (() => {});
@@ -1224,7 +1231,7 @@ class KiwiSDREngine {
     }
 
     const now = performance.now();
-    if (now - this.lastCmdTime >= 40) {
+    if (now - this.lastCmdTime >= 35) {
       this.lastCmdTime = now;
       this.sendTune();
     } else if (!this.pendingCmdTimer) {
@@ -1232,7 +1239,7 @@ class KiwiSDREngine {
         this.pendingCmdTimer = null;
         this.lastCmdTime = performance.now();
         this.sendTune();
-      }, 40);
+      }, 35);
     }
   }
 
@@ -1425,7 +1432,7 @@ class KiwiSDREngine {
   }
 }
 
-/* ================= LOGIQUE INTERFACE VIZSDR v0.5.7 ================= */
+/* ================= LOGIQUE INTERFACE VIZSDR v0.5.8 ================= */
 const KIWI_FILTERS = {
   am:  { normal: [-4900, 4900],  narrow: [-2500, 2500], wide: [-7500, 7500] },
   fm:  { normal: [-6000, 6000],  narrow: [-4000, 4000], wide: [-12000, 12000] },
@@ -1448,8 +1455,8 @@ const state = {
   zoom: parseInt(localStorage.getItem('viz_last_zoom') || '7', 10),
   wfLeftKhz: 4625.0 - 117.2,
   wfRightKhz: 4625.0 + 117.2,
-  wfMin: parseInt(localStorage.getItem('viz_wf_min') || '-118', 10),
-  wfMax: parseInt(localStorage.getItem('viz_wf_max') || '-40', 10),
+  wfMin: parseInt(localStorage.getItem('viz_wf_min') || '-100', 10),
+  wfMax: parseInt(localStorage.getItem('viz_wf_max') || '-35', 10),
   wfSpeed: parseInt(localStorage.getItem('viz_wf_speed') || '4', 10),
   colormap: localStorage.getItem('viz_colormap') || 'vizcolor',
   beacons: JSON.parse(localStorage.getItem('viz_beacons') || '[{"name":"UVB-76","freq":4625,"mode":"usb","width":"normal"}]'),
@@ -1470,7 +1477,7 @@ const I18N = {
     enterFreq: 'Fréquence (kHz)',
     saveBeacon: 'Balise',
     beaconsTitle: 'Balises & Fréquences sauvegardées',
-    settingsTitle: 'Paramètres VizSDR v0.5.7',
+    settingsTitle: 'Paramètres VizSDR v0.5.8',
     connSection: 'Connexion KiwiSDR',
     disconnect: 'Déconnecter',
     connect: 'Connecter',
@@ -1516,7 +1523,7 @@ const I18N = {
     enterFreq: 'Frequency (kHz)',
     saveBeacon: 'Beacon',
     beaconsTitle: 'Beacons & Saved Frequencies',
-    settingsTitle: 'VizSDR v0.5.7 Settings',
+    settingsTitle: 'VizSDR v0.5.8 Settings',
     connSection: 'KiwiSDR Connection',
     disconnect: 'Disconnect',
     connect: 'Connect',
@@ -1633,20 +1640,20 @@ function getColorLUT(name) {
   const lut = new Uint8ClampedArray(256 * 3);
   const vizStops = [
     [0.00, 3, 7, 24],
-    [0.20, 7, 30, 77],
-    [0.45, 0, 212, 255],
-    [0.65, 34, 197, 94],
-    [0.82, 250, 204, 21],
-    [0.93, 255, 255, 255],
+    [0.25, 7, 30, 77],
+    [0.48, 0, 212, 255],
+    [0.68, 34, 197, 94],
+    [0.84, 250, 204, 21],
+    [0.94, 255, 255, 255],
     [1.00, 239, 68, 68]
   ];
   const twenteStops = [
     [0.00, 0, 0, 16],
-    [0.22, 0, 36, 140],
-    [0.44, 0, 200, 235],
-    [0.64, 40, 220, 60],
-    [0.80, 255, 230, 0],
-    [0.92, 255, 60, 0],
+    [0.25, 0, 36, 140],
+    [0.46, 0, 200, 235],
+    [0.66, 40, 220, 60],
+    [0.82, 255, 230, 0],
+    [0.93, 255, 60, 0],
     [1.00, 255, 255, 255]
   ];
 
@@ -1706,7 +1713,7 @@ function runAutoScale(bins) {
     if (bins[i] > max) max = bins[i];
   }
   if (max <= min) return false;
-  state.wfMin = (min - 255) + 4;
+  state.wfMin = (min - 255) + 6;
   state.wfMax = (max - 255) + 2;
   localStorage.setItem('viz_wf_min', String(state.wfMin));
   localStorage.setItem('viz_wf_max', String(state.wfMax));
@@ -1752,7 +1759,8 @@ function pushWaterfallRow(bins, rawBytes) {
     const val = xm2 * 0.10 + xm1 * 0.22 + x0 * 0.36 + xp1 * 0.22 + xp2 * 0.10;
 
     const dbm = val - 255;
-    const scaled = Math.max(0, Math.min(255, Math.round(((dbm - state.wfMin) / denom) * 255)));
+    const norm = Math.max(0, Math.min(1, (dbm - state.wfMin) / denom));
+    const scaled = Math.round(Math.pow(norm, 1.35) * 255);
     const r = currentLUT[scaled * 3];
     const g = currentLUT[scaled * 3 + 1];
     const b = currentLUT[scaled * 3 + 2];
@@ -1983,15 +1991,16 @@ function freqFromClientX(clientX) {
 wfCanvas.addEventListener('pointerdown', (e) => {
   const now = performance.now();
   const f = freqFromClientX(e.clientX);
-  if (now - lastTapTime < 280) {
+  if (now - lastTapTime < 260) {
     lastTapTime = 0;
+    isDraggingWf = false;
     setFrequency(f, false, true);
     recenterWaterfall(f);
     return;
   }
   lastTapTime = now;
   isDraggingWf = true;
-  wfCanvas.setPointerCapture(e.pointerId);
+  if (wfCanvas.setPointerCapture) wfCanvas.setPointerCapture(e.pointerId);
   setFrequency(f, false, true);
 });
 wfCanvas.addEventListener('pointermove', (e) => {
@@ -2010,6 +2019,7 @@ wfCanvas.addEventListener('pointerup', () => {
     recenterWaterfall(state.freqKhz);
   }
 });
+wfCanvas.addEventListener('pointercancel', () => { isDraggingWf = false; });
 
 function bindResizeHandle(handleId, cssVar, isTop) {
   const el = document.getElementById(handleId);
@@ -2330,11 +2340,11 @@ wfColormapEl.addEventListener('change', (e) => {
   currentLUT = getColorLUT(state.colormap);
 });
 wfMinEl.addEventListener('change', (e) => {
-  state.wfMin = parseInt(e.target.value, 10) || -118;
+  state.wfMin = parseInt(e.target.value, 10) || -100;
   localStorage.setItem('viz_wf_min', String(state.wfMin));
 });
 wfMaxEl.addEventListener('change', (e) => {
-  state.wfMax = parseInt(e.target.value, 10) || -40;
+  state.wfMax = parseInt(e.target.value, 10) || -35;
   localStorage.setItem('viz_wf_max', String(state.wfMax));
 });
 wfSpeedEl.addEventListener('change', (e) => {
